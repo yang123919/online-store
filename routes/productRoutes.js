@@ -1,10 +1,9 @@
 const express = require("express");
 const Product = require("../models/Product");
 
+const router = express.Router();
 
-const app = express();
-
-app.post("/", async (req, res) => {
+router.post("/", async (req, res) => {
     try {
         const product = await Product.create(req.body);
         res.status(201).json(product);
@@ -13,11 +12,9 @@ app.post("/", async (req, res) => {
     }
 });
 
-app.get("/", async (req, res) => {
+router.get("/", async (req, res) => {
     try {
-        const { category } = req.query;
-
-        const products = category ? await Product.find({ category }) : await Product.find();
+        const products = await Product.find().populate("category");
 
         res.json(products);
     } catch (error) {
@@ -25,9 +22,9 @@ app.get("/", async (req, res) => {
     }
 });
 
-app.get("/:id", async (req, res) => {
+router.get("/:id", async (req, res) => {
     try {
-        const product = await Product.findById(req.params.id);
+        const product = await Product.findById(req.params.id).populate("category");
 
         if (!product) {
             return res.status(404).json({ message: "Product not found" });
@@ -39,7 +36,7 @@ app.get("/:id", async (req, res) => {
     }
 });
 
-app.put("/:id", async (req, res) => {
+router.put("/:id", async (req, res) => {
     try {
         const updatedProduct = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
 
@@ -53,7 +50,7 @@ app.put("/:id", async (req, res) => {
     }
 });
 
-app.delete("/:id", async (req, res) => {
+router.delete("/:id", async (req, res) => {
     try {
         const deletedProduct = await Product.findByIdAndDelete(req.params.id);
 
@@ -67,4 +64,4 @@ app.delete("/:id", async (req, res) => {
     }
 });
 
-module.exports = app;
+module.exports = router;
